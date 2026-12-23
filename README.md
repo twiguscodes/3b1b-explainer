@@ -51,7 +51,14 @@ curl -L -o voiceover/models/voices-v1.0.bin \
 .venv/bin/python -m explainer.build lora -q l --tts silent # fast 480p visual + layout check
 .venv/bin/python -m explainer.build lora --only S4_Bottleneck # iterate on one scene
 ```
-Swap `lora` for `muon` or `shampoo`. Final outputs go to `videos/<name>/output/<name>_<quality>.mp4` and `.srt`.
+To copy the finished video and subtitles to another folder, such as a Google Drive for desktop folder, add `--copy-to` (or set `EXPLAINER_COPY_TO`). The folder must already exist:
+```bash
+.venv/bin/python -m explainer.build harness2 -q h \
+  --copy-to "$HOME/Library/CloudStorage/GoogleDrive-<your-account>/My Drive/videos"
+```
+Add `--delete-after-copy` to remove the local copies from `videos/<name>/output/` once they have been copied.
+
+Swap `lora` for `muon`, `shampoo` or `harness2`. Final outputs go to `videos/<name>/output/<name>_<quality>.mp4` and `.srt`.
 
 Voice selection: `EXPLAINER_VOICE=bm_george` (default `am_michael`; samples in `voiceover/samples/`).
 

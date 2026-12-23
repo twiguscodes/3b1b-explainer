@@ -4,6 +4,11 @@
     .venv/bin/python -m explainer.build muon -q h             # 1080p60
     .venv/bin/python -m explainer.build shampoo --tts silent  # fast, no audio
     .venv/bin/python -m explainer.build muon --only S4_SVD    # one scene
+    .venv/bin/python -m explainer.build muon --copy-to DIR    # also copy the result to DIR
+
+--copy-to copies the finished .mp4 and .srt into an existing folder, such as one
+synced by Google Drive for desktop. Files with the same names are overwritten.
+Add --delete-after-copy to remove them from videos/<name>/output/ afterwards.
 
 Each video lives in videos/<name>/ with narration.py (NARRATION, SCENE_ORDER)
 and scenes.py. Renders go to media/<name>/ so videos never overwrite each other.
@@ -15,6 +20,7 @@ import argparse
 import importlib
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -77,13 +83,46 @@ def merge_srt(parts: list[tuple[Path, float]], out: Path):
     out.write_text("\n\n".join(blocks) + "\n")
 
 
+def deliver(files: list[Path], dest: Path, delete: bool):
+    """Copy the files into dest; delete the originals only once every copy is complete."""
+    copies = []
+    for f in files:
+        target = dest / f.name
+        shutil.copyfile(f, target)
+        if target.stat().st_size != f.stat().st_size:
+            raise SystemExit(f"incomplete copy, originals kept: {target}")
+        copies.append(target)
+    for target in copies:
+        print(f"✓ copied to {target}")
+    if delete:
+        for f in files:
+            f.unlink()
+            print(f"✓ removed {f}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video", help="folder name under videos/, e.g. muon")
     ap.add_argument("-q", default="m", choices=list(QUALITY_DIR))
     ap.add_argument("--tts", default="kokoro")
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--copy-to", metavar="DIR", default=os.environ.get("EXPLAINER_COPY_TO"),
+                    help="copy the finished .mp4 and .srt here (default: $EXPLAINER_COPY_TO)")
+    ap.add_argument("--delete-after-copy", action="store_true",
+                    help="with --copy-to: remove the originals once copied")
     args = ap.parse_args()
+
+    # Check the destination now, not after a long render.
+    dest = Path(args.copy_to).expanduser().resolve() if args.copy_to and not args.only else None
+    if args.only and args.delete_after_copy:
+        ap.error("--only renders single scenes, so there is no finished video to copy")
+    if dest and not dest.is_dir():
+        ap.error(f"--copy-to folder does not exist: {dest}")
+    if args.delete_after_copy and not args.only:
+        if not dest:
+            ap.error("--delete-after-copy needs --copy-to")
+        if dest == (ROOT / "videos" / args.video / "output").resolve():
+            ap.error("--copy-to is the output folder itself, so deleting would lose the video")
 
     env = {**os.environ, "EXPLAINER_TTS": args.tts}
     order = importlib.import_module(f"videos.{args.video}.narration").SCENE_ORDER
@@ -123,6 +162,8 @@ def main():
         t += duration(c)
     merge_srt(offsets, final.with_suffix(".srt"))
     print(f"\n✓ {final}  ({t / 60:.1f} min)\n✓ {final.with_suffix('.srt')}")
+    if dest:
+        deliver([final, final.with_suffix(".srt")], dest, args.delete_after_copy)
 
 
 if __name__ == "__main__":
