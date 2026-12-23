@@ -61,7 +61,7 @@ def heading(s: str, color: str = S.WHITE, size: int = 34) -> Text:
 
 
 def question() -> VGroup:
-    t = centered("Can an agent improve its own harness\non a new task, with no answer key?",
+    t = centered("Can a harness be improved automatically\non a new task, with no answer key?",
                  34, C_FINAL)
     box = RoundedRectangle(corner_radius=0.15, width=t.width + 0.7, height=t.height + 0.45,
                            stroke_color=C_FINAL, stroke_width=2, fill_color=S.BG, fill_opacity=0.95)
@@ -89,7 +89,7 @@ class S1_Hook(Beats):
         scores = [text("74.0%", 56, S.GREY, weight="BOLD").move_to([xs[0], -2.0, 0]),
                   text("83.4%", 56, C_FINAL, weight="BOLD").move_to([xs[1], -2.0, 0])]
         src = note("Gemini 3.5 Flash · WorkBuddy-Bench office tasks · larger budget (k = 5) · "
-                   "scores reported by Google", size=18)
+                   "mean of three runs, from the paper", size=18)
 
         with self.narrate(next(say)) as t:
             self.play(*[FadeIn(m) for m in models], FadeIn(src), run_time=1.0)
@@ -272,6 +272,7 @@ class S4_ProposeProbeCompose(Beats):
         dom = card("+ rule:\nreconcile role names", C_DOM, 3.8, 1.0, 24).move_to([xs[2], 1.9, 0])
         inv_tag = text("how the agent works", 20, C_INV).next_to(inv, UP, buff=0.12)
         dom_tag = text("what a practitioner knows", 20, C_DOM).next_to(dom, UP, buff=0.12)
+        who = note("editor in the paper: Claude Opus 4.8, not the model doing the task", size=20)
 
         with self.narrate(next(say)) as t:
             self.play(FadeIn(steps), run_time=0.8)
@@ -287,10 +288,10 @@ class S4_ProposeProbeCompose(Beats):
             a1 = arrow(base.get_right(), inv.get_left(), C_INV)
             self.wait(t.duration * 0.3)
             self.play(GrowArrow(a1), run_time=0.6)
-            self.play(FadeIn(inv), FadeIn(inv_tag), run_time=0.9)
+            self.play(FadeIn(inv), FadeIn(inv_tag), FadeIn(who), run_time=0.9)
 
         with self.narrate(next(say)) as t:
-            self.play(FadeOut(a1), run_time=0.3)
+            self.play(FadeOut(a1), FadeOut(who), run_time=0.3)
             self.play(FadeIn(dom, shift=LEFT * 0.3), FadeIn(dom_tag), run_time=1.0)
 
         boxes = VGroup(*[RoundedRectangle(corner_radius=0.12, width=3.8, height=1.5,
@@ -328,6 +329,47 @@ class S4_ProposeProbeCompose(Beats):
             self.play(FadeIn(final, scale=0.9), run_time=1.0)
             self.wait(t.duration * 0.25)
             self.play(FadeIn(keep), run_time=0.8)
+
+
+# ── 4b. A real case ──────────────────────────────────────────────────────
+class S4b_RealCase(Beats):
+    def construct(self):
+        say = self.lines()
+        head = heading("a real case from the paper (JobBench)", size=30)
+        task = card("schedule + roster + budget files  →  production documents", S.GREY,
+                    10.5, 0.8, 26).move_to([0, 2.3, 0])
+        before = VGroup(text("first run", 24, S.GREY), text("43.1", 72, C_BAD, weight="BOLD")) \
+            .arrange(DOWN, buff=0.2).move_to([-5.0, 0.0, 0])
+        fails = VGroup(card("files never cross-checked", C_BAD, 5.0, 0.8, 24),
+                       card("outputs never reopened", C_BAD, 5.0, 0.8, 24)) \
+            .arrange(DOWN, buff=0.3).move_to([0, 0.0, 0])
+        with self.narrate(next(say)) as t:
+            self.play(FadeIn(head), FadeIn(task), run_time=1.0)
+            self.wait(t.duration * 0.3)
+            self.play(FadeIn(before), run_time=0.8)
+            self.wait(t.duration * 0.15)
+            self.play(FadeIn(fails), run_time=1.0)
+
+        edits = VGroup(
+            card("guardrail:\ninventory and reconcile", C_INV, 4.4, 1.0, 24).move_to([-0.2, 0.55, 0]),
+            card("script:\nreopen every output", C_INV, 4.4, 1.0, 24).move_to([4.5, 0.55, 0]),
+            card("skill:\nreconciliation steps", C_DOM, 4.4, 1.0, 24).move_to([-0.2, -0.75, 0]),
+            card("tool guidance:\nnumber formats", C_DOM, 4.4, 1.0, 24).move_to([4.5, -0.75, 0]),
+        )
+        with self.narrate(next(say)) as t:
+            self.play(FadeOut(fails), before.animate.move_to([-5.0, -0.1, 0]), run_time=0.8)
+            self.play(FadeIn(edits[:2], shift=LEFT * 0.3), run_time=1.0)
+            self.wait(t.duration * 0.3)
+            self.play(FadeIn(edits[2:], shift=LEFT * 0.3), run_time=1.0)
+
+        after = VGroup(text("rerun, all four kept", 26, S.GREY),
+                       text("77.8", 72, C_GOOD, weight="BOLD")).arrange(RIGHT, buff=0.5) \
+            .move_to([0, -2.4, 0])
+        src = note("Gemini 3.5 Flash, OpenCode · one example chosen by the authors · paper, Figure 9",
+                   size=18)
+        with self.narrate(next(say)) as t:
+            self.play(FadeIn(after, shift=UP * 0.3), run_time=1.2)
+            self.play(FadeIn(src), run_time=0.6)
 
 
 # ── 5. Objection ─────────────────────────────────────────────────────────
@@ -443,8 +485,8 @@ class S6_Budget(Beats):
             bars.add(VGroup(bar, text(f"{v:.1f}", 30, color).next_to(bar, UP, buff=0.15),
                             text(lab, 24, S.WHITE).move_to([x, -2.6, 0])))
         title = heading("WorkBuddy-Bench code tasks, parallel mode", size=30)
-        foot = note("Gemini 3.5 Flash · axis starts at 60 · k = 1 value is 80.8 minus the "
-                    "reported +4.3", size=18)
+        foot = note("Gemini 3.5 Flash, OpenCode · axis starts at 60 · paper, Table 1 and Figure 5",
+                    size=18)
         with self.narrate(next(say)):
             self.clear_stage()
             self.play(FadeIn(title), FadeIn(foot), run_time=0.6)
@@ -562,7 +604,7 @@ class S8_Results(Beats):
                 self.wait(t.duration * 0.12)
 
         floor, scale, y0 = 60.0, 0.17, -2.2
-        series = (("starting harness", S.GREY), ("Meta-Harness", C_INV), ("Harness², k = 5", C_FINAL))
+        series = (("starting harness", S.GREY), ("Meta-Harness (offline)", C_INV), ("Harness², k = 5", C_FINAL))
         data = (("code", (73.4, 75.5, 80.8)), ("web", (69.9, 75.1, 78.3)),
                 ("office", (74.0, 78.6, 83.4)))
         legend = VGroup(*[VGroup(Square(0.22, stroke_width=0, fill_color=c, fill_opacity=0.9),
@@ -579,8 +621,7 @@ class S8_Results(Beats):
             g.add(text(name, 28, S.WHITE).move_to([gx, y0 - 0.4, 0]))
             groups.add(g)
         head2 = heading("WorkBuddy-Bench score (%)", size=30)
-        foot = note("Gemini 3.5 Flash, OpenCode agent · axis starts at 60 · figures from Google's "
-                    "overview video", size=18)
+        foot = note("Gemini 3.5 Flash, OpenCode agent · axis starts at 60 · paper, Table 1", size=18)
         with self.narrate(next(say)) as t:
             self.clear_stage()
             self.play(FadeIn(head2), FadeIn(legend), FadeIn(foot), run_time=0.8)
@@ -590,6 +631,26 @@ class S8_Results(Beats):
                           *([FadeIn(g[3]) for g in groups] if j == 0 else []), run_time=1.0)
                 self.wait(t.duration * 0.12)
 
+        head3 = heading("remove one piece at a time", size=30)
+        cols = ["full method", "no library", "no scoped\neditors", "no composing"]
+        xs = (-1.9, 0.6, 3.1, 5.6)
+        table = VGroup(*[centered(c, 24, C_FINAL if i == 0 else S.WHITE).move_to([x, 1.3, 0])
+                         for i, (c, x) in enumerate(zip(cols, xs))])
+        rows = VGroup()
+        for y, name, vals in ((0.0, "WorkBuddy-Bench", ("77.5", "74.4", "74.6", "75.9")),
+                              (-1.2, "JobBench", ("36.0", "34.2", "32.3", "34.1"))):
+            rows.add(VGroup(text(name, 26, S.GREY).move_to([-4.9, y, 0]),
+                            *[text(v, 36, C_FINAL if i == 0 else S.WHITE).move_to([x, y, 0])
+                              for i, (v, x) in enumerate(zip(vals, xs))]))
+        foot3 = note("Gemini 3.5 Flash, OpenCode, k = 1 · paper, Table 3", size=18)
+        with self.narrate(next(say)) as t:
+            self.clear_stage()
+            self.play(FadeIn(head3), FadeIn(foot3), run_time=0.6)
+            self.play(FadeIn(table), run_time=1.0)
+            self.wait(t.duration * 0.2)
+            for r in rows:
+                self.play(FadeIn(r, shift=UP * 0.2), run_time=0.8)
+
 
 # ── 9. Caveats ───────────────────────────────────────────────────────────
 class S9_Caveats(Beats):
@@ -598,9 +659,9 @@ class S9_Caveats(Beats):
         head = heading("what's easy to miss", C_BAD)
         items = [
             ("cost", "k = 1 already means\n4 runs of the task,\nplus editing and composing"),
-            ("starting point", "released office setup begins\nwith an empty system prompt\nand no memory"),
-            ("“up to”", "headline gains are the\nbest cases across\nthe tested setups"),
-            ("public answers", "one test run downloaded\nits own grading rubric;\nblock those sites"),
+            ("the editor", "Claude Opus 4.8 in the main\nresults; same-model tests\n(k = 2) also improved"),
+            ("starting point", "a stock agent; vs. the best\nunchanged production agent\nthe lead is +4.6 to +5.8 (k = 5)"),
+            ("it can backfire", "nine tasks ended up worse;\none pick scored 55 when\na 95 was available"),
         ]
         cards = VGroup()
         for i, (title, body) in enumerate(items):
@@ -643,7 +704,7 @@ class S10_Payoff(Beats):
                 self.wait(t.duration * 0.05)
 
         end = VGroup(
-            text("The model stays the same.", 40, C_MODEL),
+            text("The model doing the work stays the same.", 40, C_MODEL),
             text("Everything around it learns.", 44, C_FINAL, weight="BOLD"),
         ).arrange(DOWN, buff=0.4)
         src = note("Harness², arXiv:2610.14224 · code: github.com/google-research/harness2", size=20)

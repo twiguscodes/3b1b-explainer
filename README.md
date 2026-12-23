@@ -6,7 +6,7 @@ A small, local pipeline for generating 3Blue1Brown-style animated explainer vide
 - **Muon** (`videos/muon/`) — *Trust the direction, not the loudness* (~5 min)
 - **Shampoo** (`videos/shampoo/`) — *Reshape the space, using rows and columns* (~6 min)
 - **LoRA** (`videos/lora/`) — *Freeze what it knows, only learn the tiny nudge* (~7 min, [arXiv:2106.09685](https://arxiv.org/abs/2106.09685))
-- **Harness²** (`videos/harness2/`) — *The model stays the same, everything around it learns* (~7 min, [arXiv:2610.14224](https://arxiv.org/abs/2610.14224); built from [Google's code release](https://github.com/google-research/harness2), not yet checked against the paper)
+- **Harness²** (`videos/harness2/`) — *The model stays the same, everything around it learns* (~7 min, [arXiv:2610.14224](https://arxiv.org/abs/2610.14224); [Google's code](https://github.com/google-research/harness2))
 
 ## Layout
 ```
