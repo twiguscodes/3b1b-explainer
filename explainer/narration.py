@@ -43,6 +43,8 @@ DEFAULT_VOICE = "am_michael"
 PRONUNCIATIONS: list[tuple[str, str]] = [
     (r"\bSchulz\b", "Shoolts"),
     (r"\bLoRA\b", "Lora"),
+    (r"\bOpenCode\b", "open code"),
+    (r"\bJobBench\b", "job bench"),
 ]
 
 
