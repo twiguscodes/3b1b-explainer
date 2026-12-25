@@ -45,6 +45,8 @@ PRONUNCIATIONS: list[tuple[str, str]] = [
     (r"\bLoRA\b", "Lora"),
     (r"\bOpenCode\b", "open code"),
     (r"\bJobBench\b", "job bench"),
+    (r"\bimec\b", "eye-meck"),
+    (r"\bRTX 5090\b", "R T X fifty ninety"),
 ]
 
 

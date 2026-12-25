@@ -7,6 +7,7 @@ A small, local pipeline for generating 3Blue1Brown-style animated explainer vide
 - **Shampoo** (`videos/shampoo/`) — *Reshape the space, using rows and columns* (~6 min)
 - **LoRA** (`videos/lora/`) — *Freeze what it knows, only learn the tiny nudge* (~7 min, [arXiv:2106.09685](https://arxiv.org/abs/2106.09685))
 - **Harness²** (`videos/harness2/`) — *The model stays the same, everything around it learns* (~7 min, [arXiv:2610.14224](https://arxiv.org/abs/2610.14224); [Google's code](https://github.com/google-research/harness2))
+- **The Shoreline Problem** (`videos/shoreline/`) — *Why AI chips run out of edge before they run out of math: HBM and the memory wall* (~7 min)
 
 ## Layout
 ```
@@ -58,7 +59,7 @@ To copy the finished video and subtitles to another folder, such as a Google Dri
 ```
 Add `--delete-after-copy` to remove the local copies from `videos/<name>/output/` once they have been copied.
 
-Swap `lora` for `muon`, `shampoo` or `harness2`. Final outputs go to `videos/<name>/output/<name>_<quality>.mp4` and `.srt`.
+Swap `lora` for `muon`, `shampoo`, `harness2` or `shoreline`. Final outputs go to `videos/<name>/output/<name>_<quality>.mp4` and `.srt`.
 
 Voice selection: `EXPLAINER_VOICE=bm_george` (default `am_michael`; samples in `voiceover/samples/`).
 
